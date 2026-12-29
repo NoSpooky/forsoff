@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -47,7 +48,6 @@ summary{font:600 1.2rem Fraunces,serif;cursor:pointer;min-height:32px}
 #env button::before{content:"";position:absolute;inset:0 0 40% 0;background:#ff9cc6;clip-path:polygon(0 0,100% 0,50% 100%)}
 #env button span{position:absolute;left:50%;top:60%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;background:#c4145f;color:#fff;font-size:30px;line-height:64px}
 #env p{font:600 1.5rem Fraunces,serif;margin:0;text-align:center}
-#player{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin-top:10px}
 #water,#music{flex:1}
 </style>
 </head>
@@ -60,9 +60,8 @@ summary{font:600 1.2rem Fraunces,serif;cursor:pointer;min-height:32px}
 <div id="line"></div>
 <p id="msg" aria-live="polite"></p>
 <div class="row"><button id="play">Ver cómo florece</button></div>
-<div class="row"><button id="water">Regar la flor</button><button id="music">Poner nuestra canción</button></div>
-<div id="song" hidden><iframe id="player" title="Reina Pepiada, de Álvaro Díaz" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="row"><a href="https://www.youtube.com/watch?v=Zn37zIBGv5M" target="_blank" rel="noopener" style="color:var(--ac)">Abrir la canción en YouTube</a></div></div>
+<div class="row"><button id="water">Regar la flor</button><button id="music">♪ Poner música</button></div>
+<audio id="audio" src="cancion.mp3" loop preload="auto"></audio>
 <div class="row">
 <select id="weather" aria-label="Clima"><option value="sol">Soleado</option><option value="lluvia">Lluvia</option><option value="viento">Viento</option><option value="nieve">Nieve</option></select>
 <select id="hour" aria-label="Hora del día"><option value="dawn">Amanecer</option><option value="day">Día</option><option value="dusk">Atardecer</option><option value="night">Noche</option></select>
@@ -111,12 +110,11 @@ const stop = () => clearInterval(timer);
 ETAPAS.forEach((e,i)=>{const b=document.createElement("button");b.innerHTML="<i></i>"+e[0];b.onclick=()=>{stop();go(i)};$("line").append(b)});
 $("play").onclick = () => {stop();t=0;go(0);timer=setInterval(()=>{if(stage<4)go(Math.floor(stage)+1);else stop()},1800)};
 let hearts=[], drops=[], rain=[], reason=0, bloomed=false, bow=0, lastW="";
-function music(on){
- $("song").hidden=!on;
- $("player").src = on ? "https://www.youtube-nocookie.com/embed/Zn37zIBGv5M?autoplay=1&playsinline=1&loop=1&playlist=Zn37zIBGv5M" : "about:blank";
- $("music").textContent = on ? "Quitar la canción" : "Poner nuestra canción";
-}
-$("music").onclick = () => music($("song").hidden);
+const audio=$("audio");
+function music(on){ on ? audio.play().catch(()=>{}) : audio.pause(); }
+audio.onplay = () => $("music").textContent = "♪ Pausar música";
+audio.onpause = () => $("music").textContent = "♪ Poner música";
+$("music").onclick = () => music(audio.paused);
 $("open").onclick = () => {$("env").classList.add("open");music(true);$("play").onclick()};
 $("water").onclick = () => {stop();
  for(let i=0;i<35;i++) drops.push({x:225+Math.random()*30,y:-Math.random()*60,v:3+Math.random()*2});
